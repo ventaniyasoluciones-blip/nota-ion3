@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Nota-ión — Vidriera de Fantasía</title>
+<style>
+  :root {
+    --bg: #0b1020;
+    --panel: #121a33;
+    --gold: #f59e0b;
+    --gold-soft: #fde68a;
+    --text: #e5e7eb;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 18px;
+    background: radial-gradient(circle at top, #182342 0%, var(--bg) 65%);
+    color: var(--text);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+  h1 {
+    margin: 0 0 6px;
+    text-align: center;
+    color: var(--gold-soft);
+    letter-spacing: 0.6px;
+    font-size: 26px;
+  }
+  .subtitle {
+    margin: 0 auto 20px;
+    max-width: 780px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13.5px;
+  }
+  .app {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 370px 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 920px) {
+    .app { grid-template-columns: 1fr; }
+  }
+  .controls {
+    background: var(--panel);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+  }
+  label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--gold-soft);
+    margin: 10px 0 4px;
+  }
+  input[type="text"], textarea, select {
+    width: 100%;
+    padding: 9px 10px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: #090d1a;
+    color: #f8fafc;
+    font-family: inherit;
+    font-size: 13.5px;
+  }
+  textarea {
+    min-height: 155px;
+    resize: vertical;
+    line-height: 1.45;
+  }
+  .row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  button {
+    cursor: pointer;
+    border: none;
+    border-radius: 999px;
+    padding: 10px 14px;
+    font-weight: 800;
+    font-size: 12.8px;
+    transition: transform 0.12s ease;
+  }
+  button:hover { transform: translateY(-1px); }
+  .btn-primary {
+    background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+    color: #050814;
+    width: 100%;
+    margin-top: 14px;
+    font-size: 14px;
+    padding: 12px 16px;
+  }
+  .btn-secondary {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--gold-soft);
+    border: 1px solid rgba(253, 230, 138, 0.35);
+    flex: 1;
+  }
+  .hint {
+    margin-top: 10px;
+    font-size: 11.8px;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+  .stage-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  canvas {
+    width: 100%;
+    max-width: 720px;
+    height: auto;
+    border-radius: 12px;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+    cursor: grab;
+    background: #1f2433;
+    touch-action: none;
+  }
+  canvas:active { cursor: grabbing; }
+  .disclaimer {
+    max-width: 720px;
+    text-align: center;
+    font-size: 11.5px;
+    color: #cbd5e1;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    padding: 8px 12px;
+  }
+</style>
+</head>
+<body>
+
+  <h1>NOTA-IÓN • Vidriera de Fantasía</h1>
+  <p class="subtitle">
+    Escribí una poesía, letra, carta o acuerdo libre, sumá uno de los 3 sellos postales grandes y descargá la lámina.
+  </p>
+
+  <div class="app">
+    <section class="controls">
+      <label for="docTitle">Título de la pieza</label>
+      <input id="docTitle" type="text" placeholder="Ej: Versos de la Costa" />
+
+      <label for="docBody">Texto / Poema / Letra / Acuerdo</label>
+      <textarea id="docBody" placeholder="Escribí acá tu texto libre..."></textarea>
+
+      <div class="row-2">
+        <div>
+          <label for="docSign">Rúbrica / Alias (opcional)</label>
+          <input id="docSign" type="text" placeholder="Opcional" />
+        </div>
+        <div>
+          <label for="docNum">N° de Lámina</label>
+          <input id="docNum" type="text" value="NY-2026-001" />
+        </div>
+      </div>
+
+      <label for="postageSelect">Sello postal grande (estilo correo)</label>
+      <select id="postageSelect">
+        <option value="">Sin sello postal</option>
+        <option value="sello-postal-1.png">Sello Postal 1</option>
+        <option value="sello-postal-2.png">Sello Postal 2</option>
+        <option value="sello-postal-3.png">Sello Postal 3</option>
+      </select>
+
+      <div class="row-2">
+        <div>
+          <label for="postageScale">Tamaño sello postal</label>
+          <input id="postageScale" type="range" min="0.8" max="1.65" step="0.05" value="1.2" />
+        </div>
+        <div>
+          <label for="postageUpload">Probar archivo propio</label>
+          <input id="postageUpload" type="file" accept="image/*" style="font-size:11px; color:#cbd5e1;" />
+        </div>
+      </div>
+
+      <label for="stampStyle">Sello circular de cierre</label>
+      <select id="stampStyle">
+        <option value="none">Sin sello circular</option>
+        <option value="gold" selected>Medallón Dorado</option>
+        <option value="blue">Matasello Azul</option>
+        <option value="wax">Lacre Rojo</option>
+      </select>
+
+      <label for="stampText">Leyenda del sello circular</label>
+      <input id="stampText" type="text" value="FANTASÍA" maxlength="18" />
+
+      <div class="btn-row">
+        <button type="button" class="btn-secondary" id="btnNow">Actualizar Hora</button>
+        <button type="button" class="btn-secondary" id="btnResetPositions">Centrar Sellos</button>
+      </div>
+
+      <button type="button" class="btn-primary" id="btnDownload">⬇ Descargar Lámina PNG</button>
+
+      <label for="bgUpload" style="margin-top:14px;">Cambiar lámina base (opcional)</label>
+      <input id="bgUpload" type="file" accept="image/*" style="font-size:12px; color:#cbd5e1;" />
+
+      <p class="hint">
+        Podés <strong>arrastrar tanto el sello postal grande como el sello circular</strong> directo sobre la hoja.
+      </p>
+    </section>
+
+    <section class="stage-wrap">
+      <canvas id="sheet" width="1000" height="1420"></canvas>
+      <div class="disclaimer">
+        Pieza estética y recreativa de colección. Nota-ión no tiene validez notarial, registral ni fe pública.
+      </div>
+    </section>
+  </div>
+
+<script>
+(function () {
+  const canvas = document.getElementById('sheet');
+  const ctx = canvas.getContext('2d');
+
+  const els = {
+    title: document.getElementById('docTitle'),
+    body: document.getElementById('docBody'),
+    sign: document.getElementById('docSign'),
+    num: document.getElementById('docNum'),
+    postageSelect: document.getElementById('postageSelect'),
+    postageScale: document.getElementById('postageScale'),
+    postageUpload: document.getElementById('postageUpload'),
+    stampStyle: document.getElementById('stampStyle'),
+    stampText: document.getElementById('stampText'),
+    btnNow: document.getElementById('btnNow'),
+    btnResetPositions: document.getElementById('btnResetPositions'),
+    btnDownload: document.getElementById('btnDownload'),
+    bgUpload: document.getElementById('bgUpload')
+  };
+
+  let bgImg = new Image();
+  let bgLoaded = false;
+  let postageImg = new Image();
+  let postageLoaded = false;
+
+  let currentDate = formatNow();
+  let currentHash = 'CALCULANDO...';
+
+  const DEFAULT_STAMP = { x: 760, y: 1035, r: 92 };
+  const DEFAULT_POSTAGE = { x: 810, y: 265, baseW: 165, baseH: 215 };
+
+  let stamp = { ...DEFAULT_STAMP, dragging: false };
+  let postage = { ...DEFAULT_POSTAGE, dragging: false };
+
+  function formatNow() {
+    const d = new Date();
+    const pad = (n, z = 2) => String(n).padStart(z, '0');
+    return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}.${pad(d.getMilliseconds(), 3)}`;
+  }
+
+  async function computeHash() {
+    const payload = [
+      els.title.value,
+      els.body.value,
+      els.sign.value,
+      els.num.value,
+      els.postageSelect.value,
+      els.stampStyle.value,
+      currentDate
+    ].join('|');
+
+    try {
+      const data = new TextEncoder().encode(payload);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+      const hex = Array.from(new Uint8Array(hashBuffer))
+        .map(b => b.toString(16).padStart(2, '0'))
+        .join('')
+        .toUpperCase();
+      currentHash = hex.slice(0, 32) + '...';
+    } catch {
+      currentHash = 'HASH-LOCAL-' + Date.now();
+    }
+    draw();
+  }
+
+  function loadBg(src) {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => { bgImg = img; bgLoaded = true; draw(); };
+    img.onerror = () => { bgLoaded = false; draw(); };
+    img.src = src;
+  }
+
+  function loadPostage(src) {
+    if (!src) { postageLoaded = false; draw(); return; }
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => { postageImg = img; postageLoaded = true; draw(); };
+    img.onerror = () => { postageLoaded = false; draw(); };
+    img.src = src;
+  }
+
+  function wrapText(text, x, y, maxWidth, lineHeight) {
+    const paragraphs = text.split('\n');
+    let cursorY = y;
+    for (const p of paragraphs) {
+      if (!p.trim()) {
+        cursorY += lineHeight * 0.7;
+        continue;
+      }
+      const words = p.split(' ');
+      let line = '';
+      for (let i = 0; i < words.length; i++) {
+        const test = line + words[i] + ' ';
+        if (ctx.measureText(test).width > maxWidth && i > 0) {
+          ctx.fillText(line.trim(), x, cursorY);
+          line = words[i] + ' ';
+          cursorY += lineHeight;
+        } else {
+          line = test;
+        }
+      }
+      ctx.fillText(line.trim(), x, cursorY);
+      cursorY += lineHeight * 1.1;
+    }
+  }
+
+  function getPostageBox() {
+    const s = parseFloat(els.postageScale.value || '1.2');
+    return {
+      w: postage.baseW * s,
+      h: postage.baseH * s
+    };
+  }
+
+  function drawPostage() {
+    if (!postageLoaded) return;
+    const { w, h } = getPostageBox();
+    ctx.save();
+    ctx.translate(postage.x, postage.y);
+    ctx.rotate(0.05);
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.42)';
+    ctx.shadowBlur = 12;
+    ctx.shadowOffsetY = 5;
+
+    ctx.fillStyle = '#f6eedc';
+    ctx.fillRect(-w / 2 - 8, -h / 2 - 8, w + 16, h + 16);
+    ctx.strokeStyle = 'rgba(92, 66, 30, 0.55)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(-w / 2 - 8, -h / 2 - 8, w + 16, h + 16);
+
+    ctx.shadowColor = 'transparent';
+    ctx.drawImage(postageImg, -w / 2, -h / 2, w, h);
+    ctx.restore();
+  }
+
+  function drawStamp(x, y, style, label) {
+    if (style === 'none') return;
+    const cleanLabel = (label || 'FANTASÍA').slice(0, 18).toUpperCase();
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(-0.14);
+
+    if (style === 'gold') {
+      ctx.globalAlpha = 0.9;
+      ctx.fillStyle = '#3b2b10';
+      ctx.strokeStyle = '#c89b3c';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.arc(0, 0, stamp.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.strokeStyle = '#f5d07a';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, stamp.r - 12, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = '#fde68a';
+      ctx.textAlign = 'center';
+      ctx.font = 'bold 17px Georgia, serif';
+      ctx.fillText('NOTA-IÓN', 0, -24);
+      ctx.font = 'bold 11.5px Segoe UI, sans-serif';
+      ctx.fillText(cleanLabel, 0, 8);
+      ctx.font = '11px monospace';
+      ctx.fillText(currentDate.split(' ')[0], 0, 34);
+    } else if (style === 'blue') {
+      ctx.globalAlpha = 0.82;
+      ctx.strokeStyle = '#1e3a8a';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(0, 0, stamp.r - 4, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = '#1e3a8a';
+      ctx.textAlign = 'center';
+      ctx.font = 'bold 15px Segoe UI, sans-serif';
+      ctx.fillText('FECHAYA • NOTA-IÓN', 0, -18);
+      ctx.font = 'bold 13px monospace';
+      ctx.fillText(currentDate.split(' ')[0], 0, 6);
+      ctx.font = 'bold 11px Segoe UI, sans-serif';
+      ctx.fillText(cleanLabel, 0, 30);
+    } else if (style === 'wax') {
+      ctx.globalAlpha = 0.94;
+      ctx.fillStyle = '#8f1d24';
+      ctx.beginPath();
+      ctx.arc(0, 0, stamp.r - 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#d9534f';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(0, 0, stamp.r - 18, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = '#f8d7da';
+      ctx.textAlign = 'center';
+      ctx.font = 'bold 19px Georgia, serif';
+      ctx.fillText('EST. 2026', 0, -8);
+      ctx.font = 'bold 11.5px Georgia, serif';
+      ctx.fillText(cleanLabel, 0, 20);
+    }
+
+    ctx.restore();
+  }
+
+  function draw() {
+    const W = canvas.width;
+    const H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+
+    if (bgLoaded) {
+      ctx.drawImage(bgImg, 0, 0, W, 1290);
+    } else {
+      ctx.fillStyle = '#f3ebd3';
+      ctx.fillRect(0, 0, W, 1290);
+      ctx.strokeStyle = '#2d5b54';
+      ctx.lineWidth = 18;
+      ctx.strokeRect(24, 24, W - 48, 1242);
+    }
+
+    drawPostage();
+
+    // Fecha arriba a la derecha
+    ctx.fillStyle = '#231b12';
+    ctx.textAlign = 'left';
+    ctx.font = 'bold 20px Georgia, serif';
+    ctx.fillText(currentDate.split(' ')[0], 642, 344);
+
+    // Título (solo si se escribió)
+    const titleVal = els.title.value.trim();
+    if (titleVal) {
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#1f170f';
+      ctx.font = 'bold 38px Georgia, serif';
+      ctx.fillText(titleVal, W / 2, 435);
+
+      ctx.strokeStyle = 'rgba(92, 66, 30, 0.45)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(220, 456);
+      ctx.lineTo(W - 220, 456);
+      ctx.stroke();
+    }
+
+    // Cuerpo de texto
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#241c13';
+    ctx.font = '26px Georgia, serif';
+    wrapText(els.body.value, 165, 515, W - 330, 42);
+
+    // Rúbrica opcional
+    const signVal = els.sign.value.trim();
+    if (signVal) {
+      ctx.font = 'italic bold 26px Georgia, serif';
+      ctx.fillStyle = '#2b2013';
+      ctx.fillText('Rúbrica: ' + signVal, 165, 1065);
+    }
+
+    // N° de lámina alineado sobre la línea
+    const numVal = els.num.value.trim();
+    if (numVal) {
+      ctx.font = 'bold 20px Georgia, serif';
+      ctx.fillStyle = '#1f170f';
+      ctx.fillText(numVal, 215, 1152);
+    }
+
+    drawStamp(stamp.x, stamp.y, els.stampStyle.value, els.stampText.value);
+
+    // Banda inferior de hash y deslinde
+    ctx.fillStyle = '#070b14';
+    ctx.fillRect(0, 1290, W, H - 1290);
+
+    ctx.fillStyle = '#22c55e';
+    ctx.font = 'bold 20px monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText('NOTA-IÓN • PIEZA DE COLECCIÓN | ' + currentDate + ' ms', 32, 1328);
+
+    ctx.fillStyle = '#fde68a';
+    ctx.font = '16px monospace';
+    ctx.fillText('SHA-256 : ' + currentHash, 32, 1358);
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '14px Segoe UI, sans-serif';
+    ctx.fillText('Uso artístico y recreativo. Sin validez notarial, registral ni fe pública. © 2026 VentaniYa Soluciones.', 32, 1392);
+  }
+
+  function getCanvasPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: (e.clientX - rect.left) * (canvas.width / rect.width),
+      y: (e.clientY - rect.top) * (canvas.height / rect.height)
+    };
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    const p = getCanvasPos(e);
+    if (els.stampStyle.value !== 'none' && Math.hypot(p.x - stamp.x, p.y - stamp.y) <= stamp.r) {
+      stamp.dragging = true;
+      return;
+    }
+    if (postageLoaded) {
+      const { w, h } = getPostageBox();
+      if (Math.abs(p.x - postage.x) <= w / 2 + 12 && Math.abs(p.y - postage.y) <= h / 2 + 12) {
+        postage.dragging = true;
+      }
+    }
+  });
+
+  window.addEventListener('pointermove', (e) => {
+    const p = getCanvasPos(e);
+    if (stamp.dragging) {
+      stamp.x = Math.max(110, Math.min(canvas.width - 110, p.x));
+      stamp.y = Math.max(110, Math.min(1220, p.y));
+      draw();
+    } else if (postage.dragging) {
+      postage.x = Math.max(120, Math.min(canvas.width - 120, p.x));
+      postage.y = Math.max(130, Math.min(1180, p.y));
+      draw();
+    }
+  });
+
+  window.addEventListener('pointerup', () => {
+    stamp.dragging = false;
+    postage.dragging = false;
+  });
+
+  [els.title, els.body, els.sign, els.num, els.stampStyle, els.stampText, els.postageSelect].forEach(el => {
+    el.addEventListener('input', computeHash);
+    el.addEventListener('change', computeHash);
+  });
+
+  els.postageSelect.addEventListener('change', () => loadPostage(els.postageSelect.value));
+  els.postageScale.addEventListener('input', draw);
+
+  els.postageUpload.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => loadPostage(ev.target.result);
+    reader.readAsDataURL(file);
+  });
+
+  els.bgUpload.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => loadBg(ev.target.result);
+    reader.readAsDataURL(file);
+  });
+
+  els.btnNow.addEventListener('click', () => {
+    currentDate = formatNow();
+    computeHash();
+  });
+
+  els.btnResetPositions.addEventListener('click', () => {
+    stamp = { ...DEFAULT_STAMP, dragging: false };
+    postage = { ...DEFAULT_POSTAGE, dragging: false };
+    draw();
+  });
+
+  els.btnDownload.addEventListener('click', () => {
+    const link = document.createElement('a');
+    link.download = `nota-ion-${Date.now()}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  });
+
+  loadBg('nota-ion1.jpeg');
+  computeHash();
+})();
+</script>
+</body>
+</html>

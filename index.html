@@ -149,7 +149,7 @@
 
   <h1>NOTA-IÓN • Vidriera de Fantasía</h1>
   <p class="subtitle">
-    Escribí una poesía, letra, carta o acuerdo libre, sumá uno de los 3 sellos postales grandes y descargá la lámina.
+    Escribí una poesía, letra, carta o acuerdo libre, sumá uno de los 3 sellos de FechaYA y descargá la lámina.
   </p>
 
   <div class="app">
@@ -171,17 +171,17 @@
         </div>
       </div>
 
-      <label for="postageSelect">Sello postal grande (estilo correo)</label>
+      <label for="postageSelect">Sello grande FechaYA (estilo correo)</label>
       <select id="postageSelect">
-        <option value="">Sin sello postal</option>
-        <option value="sello-postal-1.png">Sello Postal 1</option>
-        <option value="sello-postal-2.png">Sello Postal 2</option>
-        <option value="sello-postal-3.png">Sello Postal 3</option>
+        <option value="">Sin sello grande</option>
+        <option value="fechado.jpeg">Fechado</option>
+        <option value="fechaya.jpeg">FechaYA</option>
+        <option value="sol dorado.jpeg">Sol Dorado</option>
       </select>
 
       <div class="row-2">
         <div>
-          <label for="postageScale">Tamaño sello postal</label>
+          <label for="postageScale">Tamaño sello grande</label>
           <input id="postageScale" type="range" min="0.8" max="1.65" step="0.05" value="1.2" />
         </div>
         <div>
@@ -212,7 +212,7 @@
       <input id="bgUpload" type="file" accept="image/*" style="font-size:12px; color:#cbd5e1;" />
 
       <p class="hint">
-        Podés <strong>arrastrar tanto el sello postal grande como el sello circular</strong> directo sobre la hoja.
+        Podés <strong>arrastrar tanto el sello grande como el sello circular</strong> directo sobre la hoja.
       </p>
     </section>
 
@@ -295,7 +295,7 @@
     img.crossOrigin = 'anonymous';
     img.onload = () => { bgImg = img; bgLoaded = true; draw(); };
     img.onerror = () => { bgLoaded = false; draw(); };
-    img.src = src;
+    img.src = encodeURI(src);
   }
 
   function loadPostage(src) {
@@ -304,7 +304,7 @@
     img.crossOrigin = 'anonymous';
     img.onload = () => { postageImg = img; postageLoaded = true; draw(); };
     img.onerror = () => { postageLoaded = false; draw(); };
-    img.src = src;
+    img.src = src.startsWith('data:') ? src : encodeURI(src);
   }
 
   function wrapText(text, x, y, maxWidth, lineHeight) {
@@ -344,6 +344,7 @@
     if (!postageLoaded) return;
     const { w, h } = getPostageBox();
     ctx.save();
+    ctx.globalAlpha = 0.94;
     ctx.translate(postage.x, postage.y);
     ctx.rotate(0.05);
     ctx.shadowColor = 'rgba(0, 0, 0, 0.42)';
@@ -448,13 +449,11 @@
 
     drawPostage();
 
-    // Fecha arriba a la derecha
     ctx.fillStyle = '#231b12';
     ctx.textAlign = 'left';
     ctx.font = 'bold 20px Georgia, serif';
     ctx.fillText(currentDate.split(' ')[0], 642, 344);
 
-    // Título (solo si se escribió)
     const titleVal = els.title.value.trim();
     if (titleVal) {
       ctx.textAlign = 'center';
@@ -470,13 +469,11 @@
       ctx.stroke();
     }
 
-    // Cuerpo de texto
     ctx.textAlign = 'left';
     ctx.fillStyle = '#241c13';
     ctx.font = '26px Georgia, serif';
     wrapText(els.body.value, 165, 515, W - 330, 42);
 
-    // Rúbrica opcional
     const signVal = els.sign.value.trim();
     if (signVal) {
       ctx.font = 'italic bold 26px Georgia, serif';
@@ -484,7 +481,6 @@
       ctx.fillText('Rúbrica: ' + signVal, 165, 1065);
     }
 
-    // N° de lámina alineado sobre la línea
     const numVal = els.num.value.trim();
     if (numVal) {
       ctx.font = 'bold 20px Georgia, serif';
@@ -494,7 +490,6 @@
 
     drawStamp(stamp.x, stamp.y, els.stampStyle.value, els.stampText.value);
 
-    // Banda inferior de hash y deslinde
     ctx.fillStyle = '#070b14';
     ctx.fillRect(0, 1290, W, H - 1290);
 
